@@ -122,16 +122,17 @@ interface ApiPruebas {
 
 object Api {
     const val SERVIDOR = "192.168.1.92"
+    const val PUERTO = 8080
 
-    private fun crear(puerto: Int) = Retrofit.Builder()
-        .baseUrl("http://$SERVIDOR:$puerto/")
+    private val retrofit = Retrofit.Builder()
+        .baseUrl("http://$SERVIDOR:$PUERTO/")
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 
-    val usuarios: ApiUsuarios = crear(8081).create(ApiUsuarios::class.java)
-    val clientes: ApiClientes = crear(8082).create(ApiClientes::class.java)
-    val equipos: ApiEquipos = crear(8083).create(ApiEquipos::class.java)
-    val instrumentos: ApiInstrumentos = crear(8084).create(ApiInstrumentos::class.java)
-    val protocolos: ApiProtocolos = crear(8085).create(ApiProtocolos::class.java)
-    val pruebas: ApiPruebas = crear(8086).create(ApiPruebas::class.java)
+    val usuarios: ApiUsuarios = retrofit.create(ApiUsuarios::class.java)
+    val clientes: ApiClientes = retrofit.create(ApiClientes::class.java)
+    val equipos: ApiEquipos = retrofit.create(ApiEquipos::class.java)
+    val instrumentos: ApiInstrumentos = retrofit.create(ApiInstrumentos::class.java)
+    val protocolos: ApiProtocolos = retrofit.create(ApiProtocolos::class.java)
+    val pruebas: ApiPruebas = retrofit.create(ApiPruebas::class.java)
 }
