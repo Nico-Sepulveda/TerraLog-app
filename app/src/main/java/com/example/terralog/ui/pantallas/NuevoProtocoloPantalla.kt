@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -13,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +35,6 @@ import com.example.terralog.ui.componentes.TarjetaBase
 import com.example.terralog.ui.theme.Dimens
 import kotlinx.coroutines.delay
 
-
 @Composable
 fun NuevoProtocoloPantalla(
     equipoId: Long,
@@ -43,7 +44,6 @@ fun NuevoProtocoloPantalla(
 ) {
     val contexto = LocalContext.current
     LaunchedEffect(equipoId) { vm.cargar(equipoId) }
-
 
     LaunchedEffect(vm.protocoloCreadoId) {
         val id = vm.protocoloCreadoId
@@ -79,6 +79,18 @@ fun NuevoProtocoloPantalla(
                     text = stringResource(R.string.indicacion_ambiente),
                     style = MaterialTheme.typography.bodyMedium
                 )
+                Spacer(modifier = Modifier.height(Dimens.espacioChico))
+                OutlinedButton(
+                    onClick = { vm.traerClima() },
+                    enabled = !vm.cargandoClima,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (vm.cargandoClima) "Consultando clima..." else "Obtener clima actual")
+                }
+                val aviso = vm.mensajeClima
+                if (aviso != null) {
+                    Text(aviso, style = MaterialTheme.typography.bodySmall)
+                }
                 Spacer(modifier = Modifier.height(Dimens.espacioMedio))
                 CampoTexto(
                     valor = vm.temperatura,

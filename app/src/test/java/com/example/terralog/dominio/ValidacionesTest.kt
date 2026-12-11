@@ -1,10 +1,5 @@
-package com.example.terralog
+package com.example.terralog.dominio
 
-import com.example.terralog.dominio.AccionProtocolo
-import com.example.terralog.dominio.EstadoProtocolo
-import com.example.terralog.dominio.Permisos
-import com.example.terralog.dominio.Rol
-import com.example.terralog.dominio.Validaciones
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

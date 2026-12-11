@@ -1,9 +1,5 @@
-package com.example.terralog
+package com.example.terralog.dominio
 
-import com.example.terralog.dominio.Resultado
-import com.example.terralog.dominio.Resultados
-import com.example.terralog.dominio.TipoPrueba
-import com.example.terralog.dominio.Variacion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

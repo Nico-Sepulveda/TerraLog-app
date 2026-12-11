@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.terralog.datos.Clima
 import com.example.terralog.datos.Repositorio
 import com.example.terralog.datos.Sesion
 import com.example.terralog.datos.entidades.EquipoConInstalacion
@@ -14,6 +15,7 @@ import com.example.terralog.dominio.EstadoProtocolo
 import com.example.terralog.dominio.Validaciones
 import kotlinx.coroutines.launch
 import java.util.Calendar
+import java.util.Locale
 
 class NuevoProtocoloViewModel(app: Application) : AndroidViewModel(app) {
     private val repositorio = Repositorio.obtener(app)
@@ -28,8 +30,10 @@ class NuevoProtocoloViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var errorHumedad by mutableStateOf<String?>(null)
         private set
-
-
+    var cargandoClima by mutableStateOf(false)
+        private set
+    var mensajeClima by mutableStateOf<String?>(null)
+        private set
     var protocoloCreadoId by mutableStateOf<Long?>(null)
         private set
 
@@ -48,6 +52,21 @@ class NuevoProtocoloViewModel(app: Application) : AndroidViewModel(app) {
         errorHumedad = Validaciones.validarHumedad(texto)
     }
 
+    fun traerClima() {
+        cargandoClima = true
+        mensajeClima = null
+        viewModelScope.launch {
+            val clima = Clima.obtener()
+            if (clima == null) {
+                mensajeClima = "No se pudo obtener el clima. Ingresa los datos a mano."
+            } else {
+                cambiarTemperatura(String.format(Locale.US, "%.1f", clima.temperature_2m))
+                cambiarHumedad(String.format(Locale.US, "%.0f", clima.relative_humidity_2m))
+                mensajeClima = "Clima actualizado desde Open-Meteo"
+            }
+            cargandoClima = false
+        }
+    }
 
     fun crear(equipoId: Long, alError: () -> Unit) {
         errorTemperatura = Validaciones.validarTemperatura(temperatura)
@@ -59,7 +78,6 @@ class NuevoProtocoloViewModel(app: Application) : AndroidViewModel(app) {
         val usuario = Sesion.usuario ?: return
         viewModelScope.launch {
             val anio = Calendar.getInstance().get(Calendar.YEAR)
-            
             var correlativo = repositorio.contarProtocolos() + 1
             var numero = formatoNumero(anio, correlativo)
             while (repositorio.existeNumero(numero)) {
