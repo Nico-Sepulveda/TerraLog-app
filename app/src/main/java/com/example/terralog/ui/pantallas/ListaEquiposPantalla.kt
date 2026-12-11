@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -43,6 +44,7 @@ import com.example.terralog.ui.theme.Primario
 fun ListaEquiposPantalla(
     alAgregar: () -> Unit,
     alVerEquipo: (Long) -> Unit,
+    alPerfil: () -> Unit,
     alCerrarSesion: () -> Unit,
     vm: EquiposViewModel = viewModel()
 ) {
@@ -55,6 +57,9 @@ fun ListaEquiposPantalla(
             BarraSuperior(
                 titulo = stringResource(R.string.titulo_equipos),
                 acciones = {
+                    IconButton(onClick = alPerfil) {
+                        Icon(Icons.Default.Person, contentDescription = "Mi perfil")
+                    }
                     IconButton(onClick = alCerrarSesion) {
                         Icon(
                             Icons.AutoMirrored.Filled.ExitToApp,
@@ -65,7 +70,6 @@ fun ListaEquiposPantalla(
             )
         },
         floatingActionButton = {
-
             if (Permisos.puedeRegistrar(Sesion.rol())) {
                 FloatingActionButton(onClick = alAgregar, containerColor = Primario, contentColor = Blanco) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(R.string.cd_agregar_equipo))

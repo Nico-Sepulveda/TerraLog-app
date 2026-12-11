@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +35,7 @@ fun RestablecerPantalla(
     vm: RestablecerViewModel = viewModel()
 ) {
     val contexto = LocalContext.current
+    val alError = { Vibracion.error(contexto) }
 
     Scaffold { padding ->
         Column(
@@ -48,12 +50,12 @@ fun RestablecerPantalla(
             verticalArrangement = Arrangement.spacedBy(Dimens.espacioMedio, Alignment.CenterVertically)
         ) {
             Text(
-                text = "Restablecer contraseña",
+                text = "Recuperar contraseña",
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center
             )
             Text(
-                text = "Escribe tu correo y la nueva contraseña.",
+                text = if (vm.codigoEnviado) "Escribe el código recibido y tu nueva contraseña." else "Escribe tu correo y te enviaremos un código.",
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center
             )
@@ -65,14 +67,24 @@ fun RestablecerPantalla(
                 error = vm.errorCorreo,
                 tipoTeclado = KeyboardType.Email
             )
-            CampoTexto(
-                valor = vm.clave,
-                alCambiar = vm::cambiarClave,
-                etiqueta = "Nueva contraseña",
-                icono = Icons.Default.Lock,
-                error = vm.errorClave,
-                esClave = true
-            )
+            if (vm.codigoEnviado) {
+                CampoTexto(
+                    valor = vm.codigo,
+                    alCambiar = vm::cambiarCodigo,
+                    etiqueta = "Código de 6 dígitos",
+                    icono = Icons.Default.Check,
+                    error = vm.errorCodigo,
+                    tipoTeclado = KeyboardType.Number
+                )
+                CampoTexto(
+                    valor = vm.clave,
+                    alCambiar = vm::cambiarClave,
+                    etiqueta = "Nueva contraseña",
+                    icono = Icons.Default.Lock,
+                    error = vm.errorClave,
+                    esClave = true
+                )
+            }
             vm.mensaje?.let {
                 Text(
                     text = it,
@@ -81,11 +93,20 @@ fun RestablecerPantalla(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
-            BotonPrincipal(
-                texto = "Cambiar contraseña",
-                alHacerClic = { vm.restablecer(alError = { Vibracion.error(contexto) }) },
-                habilitado = !vm.cargando
-            )
+            if (!vm.terminado) {
+                BotonPrincipal(
+                    texto = if (vm.codigoEnviado) "Cambiar contraseña" else "Enviar código",
+                    alHacerClic = {
+                        if (vm.codigoEnviado) vm.confirmar(alError) else vm.pedirCodigo(alError)
+                    },
+                    habilitado = !vm.cargando
+                )
+            }
+            if (vm.codigoEnviado && !vm.terminado) {
+                TextButton(onClick = { vm.pedirCodigo(alError) }) {
+                    Text("Reenviar código")
+                }
+            }
             TextButton(onClick = alVolver) {
                 Text("Volver al inicio de sesión")
             }

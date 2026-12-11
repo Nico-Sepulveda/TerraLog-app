@@ -16,14 +16,17 @@ import com.example.terralog.ui.pantallas.DetalleProtocoloPantalla
 import com.example.terralog.ui.pantallas.ListaEquiposPantalla
 import com.example.terralog.ui.pantallas.LoginPantalla
 import com.example.terralog.ui.pantallas.NuevoProtocoloPantalla
+import com.example.terralog.ui.pantallas.PerfilPantalla
 import com.example.terralog.ui.pantallas.RegistrarEquipoPantalla
+import com.example.terralog.ui.pantallas.RegistroPantalla
 import com.example.terralog.ui.pantallas.RestablecerPantalla
-
 
 object Rutas {
     const val LOGIN = "login"
+    const val REGISTRO = "registro"
     const val RESTABLECER = "restablecer"
     const val EQUIPOS = "equipos"
+    const val PERFIL = "perfil"
     const val REGISTRAR_EQUIPO = "registrar_equipo"
     const val EQUIPO = "equipo/{equipoId}"
     const val NUEVO_PROTOCOLO = "nuevo_protocolo/{equipoId}"
@@ -39,7 +42,6 @@ private const val DURACION = 450
 @Composable
 fun NavegacionApp() {
     val navController = rememberNavController()
-
 
     NavHost(
         navController = navController,
@@ -64,7 +66,19 @@ fun NavegacionApp() {
                         popUpTo(Rutas.LOGIN) { inclusive = true }
                     }
                 },
-                alOlvido = { navController.navigate(Rutas.RESTABLECER) }
+                alOlvido = { navController.navigate(Rutas.RESTABLECER) },
+                alRegistro = { navController.navigate(Rutas.REGISTRO) }
+            )
+        }
+
+        composable(Rutas.REGISTRO) {
+            RegistroPantalla(
+                alRegistrar = {
+                    navController.navigate(Rutas.EQUIPOS) {
+                        popUpTo(Rutas.LOGIN) { inclusive = true }
+                    }
+                },
+                alVolver = { navController.popBackStack() }
             )
         }
 
@@ -76,6 +90,7 @@ fun NavegacionApp() {
             ListaEquiposPantalla(
                 alAgregar = { navController.navigate(Rutas.REGISTRAR_EQUIPO) },
                 alVerEquipo = { navController.navigate(Rutas.equipo(it)) },
+                alPerfil = { navController.navigate(Rutas.PERFIL) },
                 alCerrarSesion = {
                     Sesion.cerrar()
                     navController.navigate(Rutas.LOGIN) {
@@ -83,6 +98,10 @@ fun NavegacionApp() {
                     }
                 }
             )
+        }
+
+        composable(Rutas.PERFIL) {
+            PerfilPantalla(alVolver = { navController.popBackStack() })
         }
 
         composable(Rutas.REGISTRAR_EQUIPO) {
@@ -111,7 +130,6 @@ fun NavegacionApp() {
                 equipoId = equipoId,
                 alVolver = { navController.popBackStack() },
                 alCrear = { protocoloId ->
-
                     navController.navigate(Rutas.protocolo(protocoloId)) {
                         popUpTo(Rutas.NUEVO_PROTOCOLO) { inclusive = true }
                     }

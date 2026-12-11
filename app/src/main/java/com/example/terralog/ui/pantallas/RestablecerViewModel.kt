@@ -6,20 +6,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.terralog.datos.Repositorio
+import com.example.terralog.datos.Cuenta
 import com.example.terralog.dominio.Validaciones
 import kotlinx.coroutines.launch
 
 class RestablecerViewModel(app: Application) : AndroidViewModel(app) {
-    private val repositorio = Repositorio.obtener(app)
-
     var correo by mutableStateOf("")
+        private set
+    var codigo by mutableStateOf("")
         private set
     var clave by mutableStateOf("")
         private set
     var errorCorreo by mutableStateOf<String?>(null)
         private set
+    var errorCodigo by mutableStateOf<String?>(null)
+        private set
     var errorClave by mutableStateOf<String?>(null)
+        private set
+    var codigoEnviado by mutableStateOf(false)
+        private set
+    var terminado by mutableStateOf(false)
         private set
     var mensaje by mutableStateOf<String?>(null)
         private set
@@ -34,25 +40,58 @@ class RestablecerViewModel(app: Application) : AndroidViewModel(app) {
         mensaje = null
     }
 
+    fun cambiarCodigo(texto: String) {
+        codigo = texto.filter { it.isDigit() }.take(6)
+        errorCodigo = if (codigo.length == 6) null else "El código tiene 6 dígitos"
+        mensaje = null
+    }
+
     fun cambiarClave(texto: String) {
         clave = texto
         errorClave = Validaciones.validarClave(texto)
         mensaje = null
     }
 
-    fun restablecer(alError: () -> Unit) {
+    fun pedirCodigo(alError: () -> Unit) {
         errorCorreo = Validaciones.validarCorreo(correo)
-        errorClave = Validaciones.validarClave(clave)
-        if (errorCorreo != null || errorClave != null) {
+        if (errorCorreo != null) {
             alError()
             return
         }
         viewModelScope.launch {
             cargando = true
-            exito = repositorio.restablecerClave(correo.trim(), clave)
+            val r = Cuenta.solicitarCodigo(correo.trim())
             cargando = false
-            mensaje = if (exito) "Contraseña actualizada. Ya puedes ingresar." else "No se pudo cambiar: revisa el correo (la clave nueva debe tener 6 o más caracteres)."
-            if (!exito) alError()
+            exito = r.ok
+            if (r.ok) {
+                codigoEnviado = true
+                mensaje = "Te enviamos un código de 6 dígitos (simulado: aparece en la consola del servidor). Vence en 10 minutos."
+            } else {
+                mensaje = r.mensaje
+                alError()
+            }
+        }
+    }
+
+    fun confirmar(alError: () -> Unit) {
+        errorCodigo = if (codigo.length == 6) null else "El código tiene 6 dígitos"
+        errorClave = Validaciones.validarClave(clave)
+        if (errorCodigo != null || errorClave != null) {
+            alError()
+            return
+        }
+        viewModelScope.launch {
+            cargando = true
+            val r = Cuenta.confirmarCodigo(correo.trim(), codigo, clave)
+            cargando = false
+            exito = r.ok
+            if (r.ok) {
+                terminado = true
+                mensaje = "Contraseña actualizada. Ya puedes ingresar."
+            } else {
+                mensaje = r.mensaje
+                alError()
+            }
         }
     }
 }

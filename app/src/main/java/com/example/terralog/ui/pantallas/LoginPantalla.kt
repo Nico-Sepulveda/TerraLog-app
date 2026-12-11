@@ -49,6 +49,7 @@ import com.example.terralog.ui.theme.Primario
 fun LoginPantalla(
     alIngresar: () -> Unit,
     alOlvido: () -> Unit,
+    alRegistro: () -> Unit,
     vm: LoginViewModel = viewModel()
 ) {
     val contexto = LocalContext.current
@@ -127,6 +128,9 @@ fun LoginPantalla(
             )
             TextButton(onClick = alOlvido) {
                 Text("¿Olvidaste tu contraseña?")
+            }
+            TextButton(onClick = alRegistro) {
+                Text("Crear cuenta")
             }
         }
     }

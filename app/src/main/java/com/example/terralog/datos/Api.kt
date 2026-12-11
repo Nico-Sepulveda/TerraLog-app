@@ -7,12 +7,15 @@ import com.example.terralog.datos.entidades.Medicion
 import com.example.terralog.datos.entidades.Prueba
 import com.example.terralog.datos.entidades.Usuario
 import okhttp3.ResponseBody
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -20,8 +23,20 @@ interface ApiUsuarios {
     @POST("usuarios/login")
     suspend fun iniciarSesion(@Body datos: Map<String, String>): Usuario
 
-    @POST("usuarios/restablecer")
-    suspend fun restablecer(@Body datos: Map<String, String>): retrofit2.Response<Unit>
+    @POST("usuarios/registro")
+    suspend fun registrar(@Body datos: Map<String, String>): Response<Usuario>
+
+    @POST("usuarios/recuperar/solicitar")
+    suspend fun solicitarCodigo(@Body datos: Map<String, String>): Response<ResponseBody>
+
+    @POST("usuarios/recuperar/confirmar")
+    suspend fun confirmarCodigo(@Body datos: Map<String, String>): Response<ResponseBody>
+
+    @PUT("usuarios/{id}/perfil")
+    suspend fun actualizarPerfil(@Path("id") id: Long, @Body datos: Map<String, String>): Response<Usuario>
+
+    @PUT("usuarios/{id}/clave")
+    suspend fun cambiarClave(@Path("id") id: Long, @Body datos: Map<String, String>): Response<ResponseBody>
 }
 
 interface ApiClientes {
@@ -48,8 +63,8 @@ interface ApiEquipos {
     @POST("equipos")
     suspend fun crear(@Body datos: @JvmSuppressWildcards Map<String, Any?>): Equipo
 
-    @retrofit2.http.DELETE("equipos/{id}")
-    suspend fun eliminar(@retrofit2.http.Path("id") id: Long): retrofit2.Response<Unit>
+    @DELETE("equipos/{id}")
+    suspend fun eliminar(@Path("id") id: Long): Response<Unit>
 }
 
 class InstrumentoDto(
@@ -91,9 +106,6 @@ interface ApiProtocolos {
     @POST("protocolos")
     suspend fun crear(@Body datos: @JvmSuppressWildcards Map<String, Any?>): ProtocoloDto
 
-    @POST("usuarios/restablecer")
-    suspend fun restablecer(@Body datos: Map<String, String>): retrofit2.Response<Unit>
-
     @PATCH("protocolos/{id}/estado")
     suspend fun cambiarEstado(@Path("id") id: Long, @Body datos: @JvmSuppressWildcards Map<String, Any?>): ResponseBody
 }
@@ -109,7 +121,7 @@ interface ApiPruebas {
 }
 
 object Api {
-    const val SERVIDOR = "192.168.1.88"
+    const val SERVIDOR = "192.168.1.92"
 
     private fun crear(puerto: Int) = Retrofit.Builder()
         .baseUrl("http://$SERVIDOR:$puerto/")
